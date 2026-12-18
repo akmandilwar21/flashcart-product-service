@@ -1,5 +1,8 @@
 package dev.akash.productservice.servicesImpl;
 
+import dev.akash.productservice.dtosRequest.ProductFilterRequest;
+import dev.akash.productservice.dtosRequest.PublicProductFilterRequest;
+import dev.akash.productservice.dtosResponse.PublicProductResponse;
 import dev.akash.productservice.exceptions.ResourceConflictException;
 import dev.akash.productservice.exceptions.ResourceNotFoundException;
 import dev.akash.productservice.services.ProductService;
@@ -11,9 +14,9 @@ import dev.akash.productservice.models.Category;
 import dev.akash.productservice.enums.ProductStatus;
 import dev.akash.productservice.dtosRequest.ProductRequest;
 import dev.akash.productservice.dtosResponse.ProductResponse;
-
+import dev.akash.productservice.specifications.ProductSpecification;
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
@@ -55,20 +58,63 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductResponse getProductById(Long id) {
+    public PublicProductResponse getPublicProductById(Long id) {
+
+        Product product = productRepository
+                .findByIdAndStatus(id, ProductStatus.ACTIVE)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product not found with id: " + id
+                        )
+                );
+
+        return productMapper.toPublicResponse(product);
+    }
+
+    @Override
+    public ProductResponse getAdminProductById(Long id) {
 
         Product product = findProduct(id);
 
         return productMapper.toResponse(product);
     }
-
+    
     @Override
-    public Page<ProductResponse> getAllProducts(Pageable pageable) {
+    public Page<PublicProductResponse> getPublicProducts(
+            PublicProductFilterRequest filter,
+            Pageable pageable) {
 
-        return productRepository.findAllBy(pageable)
+        Specification<Product> specification =
+                ProductSpecification.filterProducts(
+                        filter.search(),
+                        filter.categoryId(),
+                        filter.minPrice(),
+                        filter.maxPrice(),
+                        ProductStatus.ACTIVE
+                );
+
+        return productRepository
+                .findAll(specification, pageable)
+                .map(productMapper::toPublicResponse);
+    }
+    @Override
+    public Page<ProductResponse> getAdminProducts(
+            ProductFilterRequest filter,
+            Pageable pageable) {
+
+        Specification<Product> specification =
+                ProductSpecification.filterProducts(
+                        filter.search(),
+                        filter.categoryId(),
+                        filter.minPrice(),
+                        filter.maxPrice(),
+                        filter.status()
+                );
+
+        return productRepository
+                .findAll(specification, pageable)
                 .map(productMapper::toResponse);
     }
-
     @Override
     @Transactional
     public ProductResponse updateProduct(
@@ -88,7 +134,7 @@ public class ProductServiceImpl implements ProductService {
         if (productRepository.existsBySkuAndIdNot(
                 request.sku(), id
         )) {
-            throw new IllegalArgumentException(
+            throw new ResourceConflictException(
                     "Product SKU already exists"
             );
         }
@@ -109,9 +155,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public void deleteProduct(Long id) {
+    public void deleteProduct(Long id, Long version) {
 
         Product product = findProduct(id);
+
+        if (!Objects.equals(product.getVersion(), version)) {
+            throw new OptimisticLockingFailureException(
+                    "Product has been modified. Fetch the latest product."
+            );
+        }
 
         product.setStatus(ProductStatus.INACTIVE);
 

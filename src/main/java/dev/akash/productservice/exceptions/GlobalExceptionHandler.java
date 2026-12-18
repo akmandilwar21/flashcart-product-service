@@ -1,3 +1,4 @@
+
 package dev.akash.productservice.exceptions;
 
 import dev.akash.productservice.dtosResponse.ErrorResponse;
@@ -92,12 +93,26 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // 400 - Invalid Sorting Field
     @ExceptionHandler(InvalidSortFieldException.class)
     public ResponseEntity<ErrorResponse> handleInvalidSortField(
             InvalidSortFieldException ex,
             HttpServletRequest request
     ) {
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
+                request,
+                Map.of()
+        );
+    }
 
+    // 400 - Invalid Query Parameter
+    @ExceptionHandler(InvalidQueryParameterException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidQueryParameter(
+            InvalidQueryParameterException ex,
+            HttpServletRequest request
+    ) {
         return buildErrorResponse(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage(),
@@ -122,7 +137,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 400 - Invalid JSON or invalid enum value
+    // 400 - Invalid JSON or Invalid Enum Value
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleInvalidBody(
             HttpMessageNotReadableException ex,
@@ -136,7 +151,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 400 - Missing required query parameter
+    // 400 - Missing Required Query Parameter
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponse> handleMissingParameter(
             MissingServletRequestParameterException ex,
@@ -150,7 +165,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 400 - Invalid parameter type
+    // 400 - Invalid Parameter Type
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex,
@@ -164,7 +179,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // Common response builder
+    // Common Response Builder
     private ResponseEntity<ErrorResponse> buildErrorResponse(
             HttpStatus status,
             String message,

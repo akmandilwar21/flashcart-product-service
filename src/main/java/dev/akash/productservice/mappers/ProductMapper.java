@@ -1,5 +1,6 @@
 package dev.akash.productservice.mappers;
 
+import dev.akash.productservice.dtosResponse.PublicProductResponse;
 import dev.akash.productservice.models.Product;
 import dev.akash.productservice.models.Category;
 import dev.akash.productservice.dtosRequest.ProductRequest;
@@ -51,6 +52,20 @@ public class ProductMapper {
                 product.getCreatedAt(),
                 product.getUpdatedAt(),
                 product.getVersion()
+        );
+    }
+
+    public PublicProductResponse toPublicResponse(Product product){
+
+        return new PublicProductResponse(
+                product.getId(),
+                product.getName(),
+                product.getDescription(),
+                product.getSku(),
+                product.getPrice(),
+                product.getImageUrl(),
+                product.getCategory().getId(),
+                product.getCategory().getName()
         );
     }
 }
