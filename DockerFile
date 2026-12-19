@@ -1,0 +1,30 @@
+FROM eclipse-temurin:17-jre-jammy
+
+# Install available operating system security updates
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends --only-upgrade \
+        perl-base \
+        curl \
+        libcurl4 \
+        wget \
+        dpkg && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Create a non-root application user
+RUN groupadd --system flashcart && \
+    useradd --system --gid flashcart flashcart
+
+# Copy the application JAR
+COPY --chown=flashcart:flashcart \
+    target/product-service-0.0.1-SNAPSHOT.jar \
+    app.jar
+
+# Run the application as a non-root user
+USER flashcart
+
+EXPOSE 8081
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

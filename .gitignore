@@ -31,3 +31,27 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Docker Build ###
+/docker-build/
+
+### Environment Variables ###
+.env
+.env.*
+!.env.example
+
+### Security and Credentials ###
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+secrets.json
+
+### Logs ###
+*.log
+
+### Database Backups ###
+/backups/

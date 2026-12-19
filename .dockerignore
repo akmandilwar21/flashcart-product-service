@@ -1,0 +1,13 @@
+.git
+.gitignore
+.idea
+*.iml
+.env
+.env.*
+src/
+.mvn/
+mvnw
+mvnw.cmd
+pom.xml
+target/*
+*.log
